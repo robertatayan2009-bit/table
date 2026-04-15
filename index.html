@@ -1,512 +1,1387 @@
 <!DOCTYPE html>
+
 <html lang="hy">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Մրցաշար 2026 - Ամբողջական Համակարգ</title>
-    
+
+   
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
+ 
+
     <style>
+
         /* --- Ընդհանուր դիզայն --- */
+
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); margin: 0; padding: 20px; color: #333; min-height: 100vh; }
+
         h2 { text-align: center; color: #ffffff; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); margin-bottom: 20px; }
 
+ 
+
         /* --- ՄԵՆՅՈՒ (ԷՋԵՐ) --- */
+
         .nav-tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+
         .nav-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 15px; transition: all 0.3s ease; backdrop-filter: blur(5px); }
+
         .nav-btn:hover { background: rgba(255,255,255,0.2); }
+
         .nav-btn.active { background: #3498db; border-color: #3498db; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4); }
+
         .tab-content { display: none; animation: fadeIn 0.5s; }
+
         .tab-content.active { display: block; }
+
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+ 
+
         /* --- ԳԱՂՏՆԱԲԱՌ ԵՎ ԿՈՃԱԿ --- */
+
         .secret-area { position: absolute; top: 0; right: 0; width: 80px; height: 80px; cursor: default; z-index: 1000; }
+
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+
         .modal-content { background: #1e272e; padding: 20px 30px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+
         .password-input { background: #2c3e50; border: 1px solid #34495e; color: #fff; padding: 10px; font-size: 16px; border-radius: 4px; text-align: center; outline: none; letter-spacing: 2px; }
+
         .password-input:focus { border-color: #3498db; }
+
         .password-hint { color: #7f8c8d; font-size: 11px; margin-top: 10px; }
 
+ 
+
         /* --- ՊԱՀՊԱՆԵԼ ԿՈՃԱԿ (ԱԴՄԻՆԻ ՀԱՄԱՐ) --- */
+
         .save-btn {
+
             position: fixed; bottom: 20px; right: 20px;
+
             background: linear-gradient(135deg, #e74c3c, #c0392b);
+
             color: white; border: none; padding: 15px 25px;
+
             border-radius: 50px; font-size: 16px; font-weight: bold;
+
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            cursor: pointer; z-index: 3000; display: none; 
+
+            cursor: pointer; z-index: 3000; display: none;
+
             transition: transform 0.3s ease, background 0.3s ease;
+
         }
+
         .save-btn:hover { transform: scale(1.05); }
+
         .save-btn.saved { background: linear-gradient(135deg, #27ae60, #2ecc71); }
 
+ 
+
         /* --- ԱՂՅՈՒՍԱԿԻ ԴԻԶԱՅՆ --- */
+
         .table-container { overflow-x: auto; background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 40px; }
+
         table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; }
+
         th, td { border-bottom: 1px solid #e0e0e0; padding: 12px 8px; white-space: nowrap; vertical-align: middle; transition: background-color 0.6s ease; }
+
         th { background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff; font-size: 14px; text-transform: uppercase; border-top: none; }
+
         td { border-right: 1px solid #f0f0f0; font-size: 15px; font-weight: 500;}
+
         td:last-child { border-right: none; }
-        
+
+       
+
         #table-body tr:nth-child(1), #table-body tr:nth-child(2) { background-color: #f0f8ff; }
+
         #table-body tr:nth-child(1) .position-col, #table-body tr:nth-child(2) .position-col { background: linear-gradient(135deg, #1a237e, #3949ab); color: #fff; font-size: 18px; }
+
         #table-body tr:nth-child(3), #table-body tr:nth-child(4), #table-body tr:nth-child(5), #table-body tr:nth-child(6) { background-color: #f8fbff; }
+
         #table-body tr:nth-child(3) .position-col, #table-body tr:nth-child(4) .position-col, #table-body tr:nth-child(5) .position-col, #table-body tr:nth-child(6) .position-col { background: linear-gradient(135deg, #42a5f5, #90caf9); color: #fff; font-size: 17px; }
+
         #table-body tr:nth-child(7), #table-body tr:nth-child(8) { background-color: #ffffff; }
+
         #table-body tr:nth-child(7) .position-col, #table-body tr:nth-child(8) .position-col { background: #e0e0e0; color: #555; }
+
         #table-body tr.moving { z-index: 99; background-color: #e8f4fd !important; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-radius: 5px; }
-        
+
+       
+
         .position-col { font-weight: 900; font-size: 16px; border-radius: 8px 0 0 8px; }
+
         .highlight-pts { font-weight: 900; font-size: 18px; color: #154360; background-color: #ebf5fb; }
+
         .tooltip { font-size: 10px; color: #bdc3c7; display: block; margin-top: 2px; text-transform: none; font-weight: normal; }
 
+ 
+
         /* --- ԽԱՂԵՐ ԵՎ ՓԼԵՅ ՕՖՖ --- */
-        .matches-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 25px; justify-items: center;}
-        .match-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: 100%; max-width: 550px;}
+
+        .matches-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 25px; justify-items: center;}
+
+        .match-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: 100%; max-width: 600px;}
+
         .match-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff; padding: 10px; text-align: center; font-weight: bold; font-size: 16px; letter-spacing: 1px; }
+
         .final-card .match-header { background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728); color: #5c4000; text-shadow: 0 1px 1px rgba(255,255,255,0.7); }
+
         .match-body { padding: 15px; }
-        .match-row { display: flex; justify-content: center; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #eee; }
-        .match-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-        
+
+        .match-container { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #eee; }
+
+        .match-container:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+        .match-row { display: flex; justify-content: center; align-items: center; }
+
+       
+
         .team-input { flex: 1; border: none; background: transparent; font-size: 15px; font-weight: bold; color: #2c3e50; font-family: inherit; outline: none; padding: 5px; border-radius: 4px; text-align: center; }
+
         .team-input.left { text-align: right; } .team-input.right { text-align: left; }
-        
-        .score-area { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 15px; }
+
+       
+
+        .score-area { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 10px; }
+
         .score-input { width: 36px; padding: 6px 0; border: 2px solid #bdc3c7; border-radius: 6px; text-align: center; font-size: 16px; font-weight: 900; color: #2c3e50; background-color: #f8f9fa; }
-        
+
+       
+
         input:not(:disabled).team-input, input:not(:disabled).scorer-input { border-bottom: 2px dashed #3498db; background: #f4fafe; cursor: text; }
+
         .score-input:focus { outline: none; border-color: #3498db; box-shadow: 0 0 6px rgba(52, 152, 219, 0.4); background-color: #fff; }
+
         input:disabled { background-color: transparent !important; border: 1px solid transparent !important; color: #2c3e50 !important; font-weight: bold; opacity: 1; cursor: default; }
+
         .score-input:disabled { font-size: 20px; padding:0; width: 25px;}
 
+ 
+
+        /* --- ԱՄՍԱԹԻՎ / ԺԱՄ ԴԻԶԱՅՆ --- */
+
+        .match-date-input {
+
+            width: 100%; text-align: center; border: none; background: transparent;
+
+            font-size: 15px; color: #34495e; margin-bottom: 8px; outline: none;
+
+            border-bottom: 1px dashed transparent; font-weight: bold;
+
+        }
+
+        .match-date-input:not(:disabled) {
+
+            border-bottom: 1px dashed #e67e22; color: #d35400; cursor: text; background-color: #fdf2e9; border-radius: 4px; padding: 4px 0;
+
+        }
+
+ 
+
+        /* --- 11 ՄԵՏՐԱՆՈՑՆԵՐ (ԹԱՔՆՎԱԾ ԵՆ, ԵՐԵՎՈՒՄ ԵՆ ՄԻԱՅՆ ՈՉ-ՈՔԻԻ ԴԵՊՔՈՒՄ) --- */
+
+        .pen-wrap { display: none; margin: 0 2px; }
+
+        .pen-input { width: 30px; padding: 5px 0; border: 2px dashed #f39c12; border-radius: 6px; text-align: center; font-size: 14px; font-weight: 900; color: #d35400; background-color: #fffaf0; outline: none; transition: all 0.3s;}
+
+        .pen-input:focus { border-style: solid; border-color: #e67e22; box-shadow: 0 0 6px rgba(230, 126, 34, 0.4); }
+
+        .pen-input:disabled { border: 2px solid transparent; background: #fdebd0; color: #d35400 !important; width: 28px; font-size: 16px; opacity: 1;}
+
+ 
+
         /* --- ՌՄԲԱՐԿՈՒՆԵՐԻ ԲԱԺԻՆ --- */
+
         #scorers-body tr:nth-child(1) { background-color: #fffaf0; }
+
         #scorers-body tr:nth-child(1) .position-col { background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728); color: #5c4000; font-size: 20px;}
+
         #scorers-body tr:nth-child(2) { background-color: #f8f9fa; }
+
         #scorers-body tr:nth-child(2) .position-col { background: linear-gradient(135deg, #e0e0e0, #f5f7fa, #c8c8c8); color: #333; font-size: 18px;}
+
         #scorers-body tr:nth-child(3) { background-color: #fff8f4; }
+
         #scorers-body tr:nth-child(3) .position-col { background: linear-gradient(135deg, #e6a87c, #ffdeb3, #b87333); color: #4a2511; font-size: 18px;}
-        
+
+       
+
         .goals-col { font-weight: 900; font-size: 20px; color: #c0392b; background-color: #fadbd8; }
+
         .scorer-input { width: 100%; text-align: left; }
+
         .goals-input { width: 50px; border: none; font-size: 20px; font-weight: 900; color: #c0392b; text-align: center; background: transparent;}
-        
+
+       
+
         .admin-controls { display: none; text-align: center; margin-top: 20px; }
+
         .add-btn { background: linear-gradient(135deg, #27ae60, #2ecc71); color: #fff; border: none; padding: 10px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+
         .delete-btn { background: #e74c3c; color: white; border: none; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-weight: bold; }
+
         .action-col { display: none; width: 50px; }
 
+ 
+
         .stage-title { text-align: center; color: #a9cce3; font-size: 22px; margin: 30px 0 20px 0; border-bottom: 2px solid #a9cce3; padding-bottom: 5px; text-transform: uppercase; }
+
     </style>
+
 </head>
+
 <body>
+
+ 
 
     <div class="secret-area" onclick="handleSecretClick()"></div>
 
+ 
+
     <button id="admin-save-btn" class="save-btn" onclick="manualSave()">💾 Պահպանել Փոփոխությունները</button>
 
+ 
+
     <div class="modal-overlay" id="auth-modal" onclick="closeModal(event)">
+
         <div class="modal-content">
+
             <input type="password" id="secret-pass" class="password-input" onkeypress="checkPassword(event)" placeholder="Գաղտնաբառ...">
+
             <div class="password-hint">Սեղմեք Enter՝ հաստատելու համար</div>
+
         </div>
+
     </div>
+
+ 
 
     <h2>🏆 Մրցաշար 2026</h2>
 
+ 
+
     <div class="nav-tabs">
+
         <button class="nav-btn active" onclick="showTab('tab-main', this)">Աղյուսակ և Խմբային</button>
+
         <button class="nav-btn" onclick="showTab('tab-scorers', this)">Ռմբարկուներ</button>
+
         <button class="nav-btn" onclick="showTab('tab-playoffs', this)">Փլեյ-Օֆֆ</button>
+
     </div>
+
+ 
 
     <div id="tab-main" class="tab-content active">
+
         <div class="table-container">
+
             <table>
+
                 <thead>
+
                     <tr>
+
                         <th>Դիրք</th>
+
                         <th style="text-align: left; padding-left: 15px;">Թիմ</th>
+
                         <th>Խ <span class="tooltip">Խաղ</span></th>
+
                         <th>Հ <span class="tooltip">Հաղթ.</span></th>
+
                         <th>Ո <span class="tooltip">Ոչ-ոքի</span></th>
+
                         <th>Պ <span class="tooltip">Պարտ.</span></th>
+
                         <th>Գ <span class="tooltip">Խփած-Բաց թողած</span></th>
+
                         <th>ԳՏ <span class="tooltip">Տարբերություն</span></th>
+
                         <th>Մ <span class="tooltip">Միավոր</span></th>
+
                     </tr>
+
                 </thead>
+
                 <tbody id="table-body"></tbody>
+
             </table>
+
         </div>
+
         <h2 style="font-size: 22px; color: #a9cce3; border-bottom: 2px solid #a9cce3; padding-bottom: 5px; display:inline-block; width:100%; text-align:center;">⚽ Խմբային Փուլի Արդյունքներ</h2>
+
         <div class="matches-grid" id="matches-container"></div>
+
     </div>
+
+ 
 
     <div id="tab-scorers" class="tab-content">
+
         <div class="table-container" style="max-width: 800px; margin: 0 auto;">
+
             <table>
+
                 <thead>
+
                     <tr>
+
                         <th>#</th>
+
                         <th style="text-align: left; padding-left: 15px;">Անուն, Ազգանուն</th>
+
                         <th style="text-align: left; padding-left: 15px;">Թիմ</th>
+
                         <th>Գոլեր</th>
+
                         <th class="action-col">Ջնջել</th>
+
                     </tr>
+
                 </thead>
+
                 <tbody id="scorers-body"></tbody>
+
             </table>
+
             <div class="admin-controls" id="admin-controls">
+
                 <button class="add-btn" onclick="addNewPlayer()">+ Ավելացնել Խաղացող</button>
+
             </div>
+
         </div>
+
     </div>
+
+ 
 
     <div id="tab-playoffs" class="tab-content">
+
         <div class="stage-title">1/4 Եզրափակիչ (Լրացուցիչ Փլեյ-Օֆֆ)</div>
+
         <div class="matches-grid">
-            <div class="match-card"><div class="match-header">Խաղ 1 (3-րդ vs 6-րդ)</div><div class="match-body"><div class="match-row">
-                <input type="text" class="team-input left playoff-field" id="q1-t1" disabled>
-                <div class="score-area"><input type="number" min="0" class="score-input playoff-field" id="q1-s1" onchange="updatePlayoffScore('q1-s1', this.value)" disabled> <span>-</span> <input type="number" min="0" class="score-input playoff-field" id="q1-s2" onchange="updatePlayoffScore('q1-s2', this.value)" disabled></div>
-                <input type="text" class="team-input right playoff-field" id="q1-t2" disabled>
+
+            <div class="match-card"><div class="match-header">Խաղ 1 (3-րդ vs 6-րդ)</div><div class="match-body"><div class="match-container">
+
+                <input type="text" class="match-date-input" id="q1-date" onchange="updatePlayoffDate('q1-date', this.value)" disabled placeholder="Օր, Ամիս, Ժամ">
+
+                <div class="match-row">
+
+                    <input type="text" class="team-input left playoff-field" id="q1-t1" disabled>
+
+                    <div class="score-area">
+
+                        <input type="number" min="0" class="score-input playoff-field" id="q1-s1" onchange="updatePlayoffScore('q1-s1', this.value)" disabled>
+
+                        
+
+                        <div class="pen-wrap" id="q1-p1-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="q1-p1" onchange="updatePlayoffScore('q1-p1', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <span>-</span>
+
+                       
+
+                        <div class="pen-wrap" id="q1-p2-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="q1-p2" onchange="updatePlayoffScore('q1-p2', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <input type="number" min="0" class="score-input playoff-field" id="q1-s2" onchange="updatePlayoffScore('q1-s2', this.value)" disabled>
+
+                    </div>
+
+                    <input type="text" class="team-input right playoff-field" id="q1-t2" disabled>
+
+                </div>
+
             </div></div></div>
-            <div class="match-card"><div class="match-header">Խաղ 2 (4-րդ vs 5-րդ)</div><div class="match-body"><div class="match-row">
-                <input type="text" class="team-input left playoff-field" id="q2-t1" disabled>
-                <div class="score-area"><input type="number" min="0" class="score-input playoff-field" id="q2-s1" onchange="updatePlayoffScore('q2-s1', this.value)" disabled> <span>-</span> <input type="number" min="0" class="score-input playoff-field" id="q2-s2" onchange="updatePlayoffScore('q2-s2', this.value)" disabled></div>
-                <input type="text" class="team-input right playoff-field" id="q2-t2" disabled>
+
+           
+
+            <div class="match-card"><div class="match-header">Խաղ 2 (4-րդ vs 5-րդ)</div><div class="match-body"><div class="match-container">
+
+                <input type="text" class="match-date-input" id="q2-date" onchange="updatePlayoffDate('q2-date', this.value)" disabled placeholder="Օր, Ամիս, Ժամ">
+
+                <div class="match-row">
+
+                    <input type="text" class="team-input left playoff-field" id="q2-t1" disabled>
+
+                    <div class="score-area">
+
+                        <input type="number" min="0" class="score-input playoff-field" id="q2-s1" onchange="updatePlayoffScore('q2-s1', this.value)" disabled>
+
+                       
+
+                        <div class="pen-wrap" id="q2-p1-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="q2-p1" onchange="updatePlayoffScore('q2-p1', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <span>-</span>
+
+                       
+
+                        <div class="pen-wrap" id="q2-p2-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="q2-p2" onchange="updatePlayoffScore('q2-p2', this.value)" disabled>
+
+                        </div>
+
+                        
+
+                        <input type="number" min="0" class="score-input playoff-field" id="q2-s2" onchange="updatePlayoffScore('q2-s2', this.value)" disabled>
+
+                    </div>
+
+                    <input type="text" class="team-input right playoff-field" id="q2-t2" disabled>
+
+                </div>
+
             </div></div></div>
+
         </div>
+
+ 
 
         <div class="stage-title">Կիսաեզրափակիչ</div>
+
         <div class="matches-grid">
-            <div class="match-card"><div class="match-header">Կիսա. 1 (1-ին vs Խաղ 2 Հաղթող)</div><div class="match-body"><div class="match-row">
-                <input type="text" class="team-input left playoff-field" id="s1-t1" disabled>
-                <div class="score-area"><input type="number" min="0" class="score-input playoff-field" id="s1-s1" onchange="updatePlayoffScore('s1-s1', this.value)" disabled> <span>-</span> <input type="number" min="0" class="score-input playoff-field" id="s1-s2" onchange="updatePlayoffScore('s1-s2', this.value)" disabled></div>
-                <input type="text" class="team-input right playoff-field" id="s1-t2" disabled placeholder="Սպասում է...">
+
+            <div class="match-card"><div class="match-header">Կիսա. 1 (1-ին vs Խաղ 2 Հաղթող)</div><div class="match-body"><div class="match-container">
+
+                <input type="text" class="match-date-input" id="s1-date" onchange="updatePlayoffDate('s1-date', this.value)" disabled placeholder="Օր, Ամիս, Ժամ">
+
+                <div class="match-row">
+
+                    <input type="text" class="team-input left playoff-field" id="s1-t1" disabled>
+
+                    <div class="score-area">
+
+                        <input type="number" min="0" class="score-input playoff-field" id="s1-s1" onchange="updatePlayoffScore('s1-s1', this.value)" disabled>
+
+                       
+
+                        <div class="pen-wrap" id="s1-p1-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="s1-p1" onchange="updatePlayoffScore('s1-p1', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <span>-</span>
+
+                        
+
+                        <div class="pen-wrap" id="s1-p2-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="s1-p2" onchange="updatePlayoffScore('s1-p2', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <input type="number" min="0" class="score-input playoff-field" id="s1-s2" onchange="updatePlayoffScore('s1-s2', this.value)" disabled>
+
+                    </div>
+
+                    <input type="text" class="team-input right playoff-field" id="s1-t2" disabled placeholder="Սպասում է...">
+
+                </div>
+
             </div></div></div>
-            <div class="match-card"><div class="match-header">Կիսա. 2 (2-րդ vs Խաղ 1 Հաղթող)</div><div class="match-body"><div class="match-row">
-                <input type="text" class="team-input left playoff-field" id="s2-t1" disabled>
-                <div class="score-area"><input type="number" min="0" class="score-input playoff-field" id="s2-s1" onchange="updatePlayoffScore('s2-s1', this.value)" disabled> <span>-</span> <input type="number" min="0" class="score-input playoff-field" id="s2-s2" onchange="updatePlayoffScore('s2-s2', this.value)" disabled></div>
-                <input type="text" class="team-input right playoff-field" id="s2-t2" disabled placeholder="Սպասում է...">
+
+           
+
+            <div class="match-card"><div class="match-header">Կիսա. 2 (2-րդ vs Խաղ 1 Հաղթող)</div><div class="match-body"><div class="match-container">
+
+                <input type="text" class="match-date-input" id="s2-date" onchange="updatePlayoffDate('s2-date', this.value)" disabled placeholder="Օր, Ամիս, Ժամ">
+
+                <div class="match-row">
+
+                    <input type="text" class="team-input left playoff-field" id="s2-t1" disabled>
+
+                    <div class="score-area">
+
+                        <input type="number" min="0" class="score-input playoff-field" id="s2-s1" onchange="updatePlayoffScore('s2-s1', this.value)" disabled>
+
+                       
+
+                        <div class="pen-wrap" id="s2-p1-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="s2-p1" onchange="updatePlayoffScore('s2-p1', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <span>-</span>
+
+                       
+
+                        <div class="pen-wrap" id="s2-p2-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="s2-p2" onchange="updatePlayoffScore('s2-p2', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <input type="number" min="0" class="score-input playoff-field" id="s2-s2" onchange="updatePlayoffScore('s2-s2', this.value)" disabled>
+
+                    </div>
+
+                    <input type="text" class="team-input right playoff-field" id="s2-t2" disabled placeholder="Սպասում է...">
+
+                </div>
+
             </div></div></div>
+
         </div>
+
+ 
 
         <div class="stage-title">Վճռորոշ Խաղեր</div>
+
         <div class="matches-grid">
-            <div class="match-card"><div class="match-header" style="background:#555;">🥉 Երրորդ Տեղի Համար</div><div class="match-body"><div class="match-row">
-                <input type="text" class="team-input left playoff-field" id="third-t1" disabled placeholder="Պարտվող Կիսա. 1">
-                <div class="score-area"><input type="number" min="0" class="score-input playoff-field" id="th-s1" onchange="updatePlayoffScore('th-s1', this.value)" disabled> <span>-</span> <input type="number" min="0" class="score-input playoff-field" id="th-s2" onchange="updatePlayoffScore('th-s2', this.value)" disabled></div>
-                <input type="text" class="team-input right playoff-field" id="third-t2" disabled placeholder="Պարտվող Կիսա. 2">
+
+            <div class="match-card"><div class="match-header" style="background:#555;">🥉 Երրորդ Տեղի Համար</div><div class="match-body"><div class="match-container">
+
+                <input type="text" class="match-date-input" id="th-date" onchange="updatePlayoffDate('th-date', this.value)" disabled placeholder="Օր, Ամիս, Ժամ">
+
+                <div class="match-row">
+
+                    <input type="text" class="team-input left playoff-field" id="third-t1" disabled placeholder="Պարտվող Կիսա. 1">
+
+                    <div class="score-area">
+
+                        <input type="number" min="0" class="score-input playoff-field" id="th-s1" onchange="updatePlayoffScore('th-s1', this.value)" disabled>
+
+                       
+
+                        <div class="pen-wrap" id="th-p1-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="th-p1" onchange="updatePlayoffScore('th-p1', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <span>-</span>
+
+                       
+
+                        <div class="pen-wrap" id="th-p2-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="th-p2" onchange="updatePlayoffScore('th-p2', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <input type="number" min="0" class="score-input playoff-field" id="th-s2" onchange="updatePlayoffScore('th-s2', this.value)" disabled>
+
+                    </div>
+
+                    <input type="text" class="team-input right playoff-field" id="third-t2" disabled placeholder="Պարտվող Կիսա. 2">
+
+                </div>
+
             </div></div></div>
-            <div class="match-card final-card"><div class="match-header">🏆 ԵԶՐԱՓԱԿԻՉ</div><div class="match-body"><div class="match-row">
-                <input type="text" class="team-input left playoff-field" id="final-t1" disabled placeholder="Հաղթող Կիսա. 1">
-                <div class="score-area"><input type="number" min="0" class="score-input playoff-field" id="f-s1" onchange="updatePlayoffScore('f-s1', this.value)" disabled> <span>-</span> <input type="number" min="0" class="score-input playoff-field" id="f-s2" onchange="updatePlayoffScore('f-s2', this.value)" disabled></div>
-                <input type="text" class="team-input right playoff-field" id="final-t2" disabled placeholder="Հաղթող Կիսա. 2">
+
+           
+
+            <div class="match-card final-card"><div class="match-header">🏆 ԵԶՐԱՓԱԿԻՉ</div><div class="match-body"><div class="match-container">
+
+                <input type="text" class="match-date-input" id="f-date" onchange="updatePlayoffDate('f-date', this.value)" disabled placeholder="Օր, Ամիս, Ժամ">
+
+                <div class="match-row">
+
+                    <input type="text" class="team-input left playoff-field" id="final-t1" disabled placeholder="Հաղթող Կիսա. 1">
+
+                    <div class="score-area">
+
+                        <input type="number" min="0" class="score-input playoff-field" id="f-s1" onchange="updatePlayoffScore('f-s1', this.value)" disabled>
+
+                       
+
+                        <div class="pen-wrap" id="f-p1-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="f-p1" onchange="updatePlayoffScore('f-p1', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <span>-</span>
+
+                       
+
+                        <div class="pen-wrap" id="f-p2-wrap">
+
+                            <input type="number" min="0" class="pen-input playoff-field" id="f-p2" onchange="updatePlayoffScore('f-p2', this.value)" disabled>
+
+                        </div>
+
+                       
+
+                        <input type="number" min="0" class="score-input playoff-field" id="f-s2" onchange="updatePlayoffScore('f-s2', this.value)" disabled>
+
+                    </div>
+
+                    <input type="text" class="team-input right playoff-field" id="final-t2" disabled placeholder="Հաղթող Կիսա. 2">
+
+                </div>
+
             </div></div></div>
+
         </div>
+
     </div>
 
+ 
+
     <script>
+
         // ================= ՍԿԶԲՆԱԿԱՆ ՏՎՅԱԼՆԵՐ =================
-        let isEditing = false; 
-        
+
+        let isEditing = false;
+
+       
+
         const defaultTeams = [
+
             { id: 1, name: "Off", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 2, name: "Galacticos", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 3, name: "Dracaris", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 4, name: "Renes", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 5, name: "Երեք Ոզնի", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 6, name: "Գենացվալե", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 7, name: "Շրջանավարտներ", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 },
+
             { id: 8, name: "Red Storms", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 }
+
         ];
+
+ 
 
         const defaultMatches = [
-            { id: 1, round: 1, t1: 1, t2: 2, s1: '', s2: '' }, { id: 2, round: 1, t1: 3, t2: 4, s1: '', s2: '' }, { id: 3, round: 1, t1: 5, t2: 6, s1: '', s2: '' }, { id: 4, round: 1, t1: 7, t2: 8, s1: '', s2: '' },
-            { id: 5, round: 2, t1: 1, t2: 3, s1: '', s2: '' }, { id: 6, round: 2, t1: 2, t2: 5, s1: '', s2: '' }, { id: 7, round: 2, t1: 4, t2: 7, s1: '', s2: '' }, { id: 8, round: 2, t1: 6, t2: 8, s1: '', s2: '' },
-            { id: 9, round: 3, t1: 1, t2: 5, s1: '', s2: '' }, { id: 10, round: 3, t1: 2, t2: 4, s1: '', s2: '' }, { id: 11, round: 3, t1: 3, t2: 8, s1: '', s2: '' }, { id: 12, round: 3, t1: 6, t2: 7, s1: '', s2: '' }
+
+            { id: 1, round: 1, t1: 1, t2: 2, s1: '', s2: '', date: '' }, { id: 2, round: 1, t1: 3, t2: 4, s1: '', s2: '', date: '' }, { id: 3, round: 1, t1: 5, t2: 6, s1: '', s2: '', date: '' }, { id: 4, round: 1, t1: 7, t2: 8, s1: '', s2: '', date: '' },
+
+            { id: 5, round: 2, t1: 1, t2: 3, s1: '', s2: '', date: '' }, { id: 6, round: 2, t1: 2, t2: 5, s1: '', s2: '', date: '' }, { id: 7, round: 2, t1: 4, t2: 7, s1: '', s2: '', date: '' }, { id: 8, round: 2, t1: 6, t2: 8, s1: '', s2: '', date: '' },
+
+            { id: 9, round: 3, t1: 1, t2: 5, s1: '', s2: '', date: '' }, { id: 10, round: 3, t1: 2, t2: 4, s1: '', s2: '', date: '' }, { id: 11, round: 3, t1: 3, t2: 8, s1: '', s2: '', date: '' }, { id: 12, round: 3, t1: 6, t2: 7, s1: '', s2: '', date: '' }
+
         ];
 
+ 
+
         let teams = JSON.parse(JSON.stringify(defaultTeams));
+
         let groupMatches = JSON.parse(JSON.stringify(defaultMatches));
+
         let scorers = [{ id: 1, name: "", team: "", goals: 0 }];
-        let playoffScores = { 'q1-s1': '', 'q1-s2': '', 'q2-s1': '', 'q2-s2': '', 's1-s1': '', 's1-s2': '', 's2-s1': '', 's2-s2': '', 'th-s1': '', 'th-s2': '', 'f-s1': '',  'f-s2': '' };
+
+       
+
+        let playoffScores = {
+
+            'q1-s1': '', 'q1-s2': '', 'q1-p1': '', 'q1-p2': '',
+
+            'q2-s1': '', 'q2-s2': '', 'q2-p1': '', 'q2-p2': '',
+
+            's1-s1': '', 's1-s2': '', 's1-p1': '', 's1-p2': '',
+
+            's2-s1': '', 's2-s2': '', 's2-p1': '', 's2-p2': '',
+
+            'th-s1': '', 'th-s2': '', 'th-p1': '', 'th-p2': '',
+
+            'f-s1': '',  'f-s2': '',  'f-p1': '',  'f-p2': ''
+
+        };
+
+        let playoffDates = { 'q1-date': '', 'q2-date': '', 's1-date': '', 's2-date': '', 'th-date': '', 'f-date': '' };
+
+ 
 
         // ================= FIREBASE ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ =================
+
         const firebaseConfig = {
+
             apiKey: "AIzaSyD_Rimipnn0tDk33npSxsdhLZlkCcSWfdI",
+
             authDomain: "liga2026-f0ac9.firebaseapp.com",
+
             databaseURL: "https://liga2026-f0ac9-default-rtdb.firebaseio.com",
+
             projectId: "liga2026-f0ac9",
+
             storageBucket: "liga2026-f0ac9.firebasestorage.app",
+
             messagingSenderId: "865247783704",
+
             appId: "1:865247783704:web:d573c468ee8eac87de4c6d"
+
         };
-        
+
+       
+
         firebase.initializeApp(firebaseConfig);
+
         const db = firebase.database();
 
+ 
+
         // ================= ՍԻՆՔՐՈՆԱՑՈՒՄ ԵՎ ՊԱՀՊԱՆՈՒՄ =================
+
         function manualSave() {
+
             const btn = document.getElementById('admin-save-btn');
+
             btn.textContent = "⏳ Պահպանվում է...";
-            
+
+           
+
             db.ref('tournament_data').set({
+
                 teams: teams,
+
                 groupMatches: groupMatches,
+
                 scorers: scorers,
-                playoffScores: playoffScores
+
+                playoffScores: playoffScores,
+
+                playoffDates: playoffDates
+
             }).then(() => {
-                // ԵԹԵ ԱՄԵՆ ԻՆՉ ԲԱՐԵՀԱՋՈՂ Է
+
                 btn.textContent = "✅ Պահպանված է!";
+
                 btn.classList.add('saved');
+
                 setTimeout(() => {
+
                     btn.textContent = "💾 Պահպանել Փոփոխությունները";
+
                     btn.classList.remove('saved');
+
                 }, 2000);
+
             }).catch((error) => {
-                // ԵԹԵ FIREBASE-Ը ԱՐԳԵԼԱՓԱԿՈՒՄ Է (RULES ԽՆԴԻՐ)
+
                 console.error(error);
+
                 alert("🚨 ՍԽԱԼ: Տվյալները ՉԵՆ պահպանվել սերվերում:\n\nԽնդրում եմ մտնել Firebase -> Realtime Database -> Rules և տեղադրել \".read\": true, \".write\": true կանոնները:");
+
                 btn.textContent = "❌ Չպահպանվեց";
+
                 setTimeout(() => {
+
                     btn.textContent = "💾 Պահպանել Փոփոխությունները";
+
                 }, 3000);
+
             });
+
         }
 
-        // Տվյալների բեռնում սերվերից
+ 
+
         db.ref('tournament_data').on('value', (snapshot) => {
-            if (isEditing) return; // Որպեսզի ադմինի ձեռքի տակից տվյալները չփախչեն գրելու պահին
+
+            if (isEditing) return;
+
+ 
 
             const data = snapshot.val();
+
             if (data) {
+
                 teams = (data.teams && data.teams.length >= 8) ? data.teams.filter(t => t != null) : JSON.parse(JSON.stringify(defaultTeams));
+
                 groupMatches = (data.groupMatches && data.groupMatches.length >= 12) ? data.groupMatches.filter(m => m != null) : JSON.parse(JSON.stringify(defaultMatches));
+
                 scorers = (data.scorers && data.scorers.length > 0) ? data.scorers.filter(s => s != null) : [{ id: 1, name: "", team: "", goals: 0 }];
-                playoffScores = data.playoffScores || playoffScores;
+
+               
+
+                playoffScores = { ...playoffScores, ...(data.playoffScores || {}) };
+
+                playoffDates = { ...playoffDates, ...(data.playoffDates || {}) };
+
             } else {
+
                 teams = JSON.parse(JSON.stringify(defaultTeams));
+
                 groupMatches = JSON.parse(JSON.stringify(defaultMatches));
+
             }
-            
-            calcTable(); 
+
+           
+
+            calcTable();
+
             initGroupMatches();
+
             renderScorers();
+
             renderPlayoffsFromData();
-        }, (error) => {
-            console.error("Firebase read error:", error);
-            alert("🚨 Կապի խնդիր Firebase-ի հետ: Ստուգեք ձեր Rules-երը:");
+
         });
 
+ 
+
         // ================= ԷՋԵՐԻ ԿԱՌԱՎԱՐՈՒՄ =================
+
         function showTab(tabId, btn) {
+
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
             document.getElementById(tabId).classList.add('active');
+
             btn.classList.add('active');
+
         }
+
+ 
 
         // ================= ԳԱՂՏՆԱԲԱՌ ԵՎ ԽՄԲԱԳՐՈՒՄ =================
+
         const authModal = document.getElementById('auth-modal');
+
         const passInput = document.getElementById('secret-pass');
+
         const saveBtn = document.getElementById('admin-save-btn');
 
+ 
+
         function handleSecretClick() {
-            if (isEditing) { 
-                isEditing = false; 
-                toggleInputs(false); 
-                saveBtn.style.display = 'none'; 
-                renderScorers(); 
-            } else { 
-                authModal.style.display = 'flex'; 
-                passInput.value = ''; 
-                passInput.focus(); 
+
+            if (isEditing) {
+
+                isEditing = false;
+
+                toggleInputs(false);
+
+                saveBtn.style.display = 'none';
+
+                renderScorers();
+
+            } else {
+
+                authModal.style.display = 'flex';
+
+                passInput.value = '';
+
+                passInput.focus();
+
             }
+
         }
+
+ 
 
         function checkPassword(event) {
+
             if (event.key === 'Enter') {
+
                 if (passInput.value === 'Ro2009B') {
-                    isEditing = true; 
-                    toggleInputs(true); 
-                    authModal.style.display = 'none'; 
-                    saveBtn.style.display = 'block'; 
+
+                    isEditing = true;
+
+                    toggleInputs(true);
+
+                    authModal.style.display = 'none';
+
+                    saveBtn.style.display = 'block';
+
                     renderScorers();
+
                 } else {
+
                     passInput.value = ''; passInput.style.borderColor = '#e74c3c';
+
                     setTimeout(() => { passInput.style.borderColor = '#34495e'; }, 500);
+
                 }
+
             }
+
         }
+
         function closeModal(event) { if (event.target === authModal) authModal.style.display = 'none'; }
 
+ 
+
         function toggleInputs(enable) {
+
             document.querySelectorAll('input:not(#secret-pass)').forEach(inp => inp.disabled = !enable);
+
             document.querySelectorAll('#q1-t1, #q1-t2, #q2-t1, #q2-t2, #s1-t1, #s1-t2, #s2-t1, #s2-t2, #third-t1, #third-t2, #final-t1, #final-t2').forEach(inp => inp.disabled = true);
+
         }
+
+ 
 
         // ================= ԷՋ 1: ԱՂՅՈՒՍԱԿ =================
+
         const tbody = document.getElementById('table-body');
+
         const matchesContainer = document.getElementById('matches-container');
 
+ 
+
         function initTable() {
+
             tbody.innerHTML = '';
+
             teams.forEach((team, index) => {
-                if(!team) return; 
-                const tr = document.createElement('tr'); tr.dataset.teamId = team.id; 
+
+                if(!team) return;
+
+                const tr = document.createElement('tr'); tr.dataset.teamId = team.id;
+
                 tr.innerHTML = `
+
                     <td class="position-col">${index + 1}</td>
+
                     <td style="text-align: left; padding-left: 15px;"><input type="text" class="team-input right" style="width:100%; font-weight:bold;" value="${team.name || ''}" onchange="updateTeamName(${team.id}, this.value)" ${!isEditing ? 'disabled' : ''}></td>
+
                     <td class="games-p">${team.p || 0}</td><td class="games-w">${team.w || 0}</td><td class="games-d">${team.d || 0}</td><td class="games-l">${team.l || 0}</td><td class="games-g">${team.gf || 0}:${team.ga || 0}</td><td class="games-gd">${team.gd > 0 ? '+'+team.gd : (team.gd || 0)}</td><td class="games-pts highlight-pts">${team.pts || 0}</td>
+
                 `;
+
                 tbody.appendChild(tr);
+
             });
+
         }
 
-        function updateTeamName(id, val) { 
-            const t = teams.find(x => x && x.id === id); 
+ 
+
+        function updateTeamName(id, val) {
+
+            const t = teams.find(x => x && x.id === id);
+
             if(t) { t.name = val; initGroupMatches(); calcPlayoff(); }
+
         }
+
+ 
 
         function initGroupMatches() {
+
             matchesContainer.innerHTML = '';
-            for (let r = 1; r <= 3; r++) { 
+
+            for (let r = 1; r <= 3; r++) {
+
                 const card = document.createElement('div'); card.className = 'match-card';
+
                 let rowsHtml = groupMatches.filter(m => m && m.round === r).map(m => {
+
                     const t1 = teams.find(t => t && t.id === m.t1);
+
                     const t2 = teams.find(t => t && t.id === m.t2);
+
                     const t1Name = t1 ? t1.name : "Թիմ 1";
+
                     const t2Name = t2 ? t2.name : "Թիմ 2";
 
+ 
+
                     return `
-                    <div class="match-row">
-                        <div style="flex:1; text-align:right; font-weight:600; font-size:14px; color:#34495e;">${t1Name}</div>
-                        <div class="score-area"><input type="number" min="0" class="score-input" value="${m.s1}" onchange="updateScore(${m.id},'s1',this.value)" ${!isEditing ? 'disabled' : ''}><span>-</span><input type="number" min="0" class="score-input" value="${m.s2}" onchange="updateScore(${m.id},'s2',this.value)" ${!isEditing ? 'disabled' : ''}></div>
-                        <div style="flex:1; text-align:left; font-weight:600; font-size:14px; color:#34495e;">${t2Name}</div>
+
+                    <div class="match-container">
+
+                        <input type="text" class="match-date-input" value="${m.date || ''}" onchange="updateMatchDate(${m.id}, this.value)" placeholder="Օր, Ամիս, Ժամ" ${!isEditing ? 'disabled' : ''}>
+
+                        <div class="match-row">
+
+                            <div style="flex:1; text-align:right; font-weight:600; font-size:14px; color:#34495e;">${t1Name}</div>
+
+                            <div class="score-area"><input type="number" min="0" class="score-input" value="${m.s1}" onchange="updateScore(${m.id},'s1',this.value)" ${!isEditing ? 'disabled' : ''}><span>-</span><input type="number" min="0" class="score-input" value="${m.s2}" onchange="updateScore(${m.id},'s2',this.value)" ${!isEditing ? 'disabled' : ''}></div>
+
+                            <div style="flex:1; text-align:left; font-weight:600; font-size:14px; color:#34495e;">${t2Name}</div>
+
+                        </div>
+
                     </div>`;
+
                 }).join('');
+
                 card.innerHTML = `<div class="match-header">${r}-ին ՓՈՒԼ</div><div class="match-body">${rowsHtml}</div>`;
+
                 matchesContainer.appendChild(card);
+
             }
+
         }
+
+ 
 
         function updateScore(id, type, val) {
-            const m = groupMatches.find(x => x && x.id === id); 
+
+            const m = groupMatches.find(x => x && x.id === id);
+
             if (m) { m[type] = val === '' ? '' : parseInt(val); calcTable(); }
+
         }
+
+ 
+
+        function updateMatchDate(id, val) {
+
+            const m = groupMatches.find(x => x && x.id === id);
+
+            if (m) { m.date = val; }
+
+        }
+
+ 
 
         function calcTable() {
+
             teams.forEach(t => { if(t) { t.p=0; t.w=0; t.d=0; t.l=0; t.gf=0; t.ga=0; t.gd=0; t.pts=0; } });
+
             groupMatches.forEach(m => {
+
                 if (m && m.s1 !== '' && m.s2 !== '') {
+
                     let s1 = parseInt(m.s1), s2 = parseInt(m.s2);
+
                     let t1 = teams.find(t => t && t.id === m.t1);
+
                     let t2 = teams.find(t => t && t.id === m.t2);
+
                     if (t1 && t2) {
+
                         t1.p++; t2.p++; t1.gf+=s1; t2.gf+=s2; t1.ga+=s2; t2.ga+=s1;
+
                         if(s1>s2){t1.w++; t2.l++; t1.pts+=3;} else if(s1<s2){t2.w++; t1.l++; t2.pts+=3;} else {t1.d++; t2.d++; t1.pts+=1; t2.pts+=1;}
+
                     }
+
                 }
-            });
-            teams.forEach(t => { if(t) t.gd = t.gf - t.ga; });
-            teams.sort((a, b) => {
-                if(!a || !b) return 0;
-                return b.pts !== a.pts ? b.pts - a.pts : (b.gd !== a.gd ? b.gd - a.gd : b.gf - a.gf);
+
             });
 
-            initTable(); 
-            calcPlayoff(); 
+            teams.forEach(t => { if(t) t.gd = t.gf - t.ga; });
+
+            teams.sort((a, b) => {
+
+                if(!a || !b) return 0;
+
+                return b.pts !== a.pts ? b.pts - a.pts : (b.gd !== a.gd ? b.gd - a.gd : b.gf - a.gf);
+
+            });
+
+ 
+
+            initTable();
+
+            calcPlayoff();
+
         }
+
+ 
 
         // ================= ԷՋ 2: ՌՄԲԱՐԿՈՒՆԵՐ =================
+
         const scorersBody = document.getElementById('scorers-body');
+
         const adminControls = document.getElementById('admin-controls');
 
+ 
+
         function renderScorers() {
+
             scorers.sort((a, b) => b.goals - a.goals);
+
             scorersBody.innerHTML = '';
+
             document.querySelectorAll('.action-col').forEach(col => col.style.display = isEditing ? 'table-cell' : 'none');
+
             adminControls.style.display = isEditing ? 'block' : 'none';
 
+ 
+
             scorers.forEach((p, i) => {
+
                 if(!p) return;
+
                 const tr = document.createElement('tr');
+
                 const dis = isEditing ? '' : 'disabled';
+
                 tr.innerHTML = `
+
                     <td class="position-col">${i + 1}</td>
+
                     <td><input type="text" class="scorer-input team-input" value="${p.name || ''}" onchange="updateScorer(${p.id},'name',this.value)" ${dis} placeholder="Անուն"></td>
+
                     <td><input type="text" class="scorer-input team-input" value="${p.team || ''}" onchange="updateScorer(${p.id},'team',this.value)" ${dis} placeholder="Թիմ"></td>
+
                     <td class="goals-col"><input type="number" min="0" class="goals-input" value="${p.goals || 0}" onchange="updateScorer(${p.id},'goals',this.value)" ${dis}></td>
+
                     <td style="display: ${isEditing?'table-cell':'none'}"><button class="delete-btn" onclick="delScorer(${p.id})">X</button></td>
+
                 `;
+
                 scorersBody.appendChild(tr);
+
             });
+
         }
-        function updateScorer(id, f, val) { 
-            const p = scorers.find(x => x && x.id === id); 
-            if(p) { p[f] = f==='goals' ? (val===''?0:parseInt(val)) : val; }
+
+        function updateScorer(id, f, val) {
+
+            const p = scorers.find(x => x && x.id === id);
+
+            if(p) {
+
+                p[f] = f==='goals' ? (val===''?0:parseInt(val)) : val;
+
+                renderScorers();
+
+            }
+
         }
+
         function addNewPlayer() { scorers.push({ id: Date.now(), name: "", team: "", goals: 0 }); renderScorers(); }
+
         function delScorer(id) { if(confirm("Ջնջե՞լ")) { scorers = scorers.filter(x => x && x.id !== id); renderScorers(); } }
 
+ 
+
         // ================= ԷՋ 3: ՓԼԵՅ-ՕՖՖ =================
+
         function updatePlayoffScore(id, val) {
+
             playoffScores[id] = val === '' ? '' : parseInt(val);
+
             calcPlayoff();
+
         }
+
+ 
+
+        function updatePlayoffDate(id, val) {
+
+            playoffDates[id] = val;
+
+        }
+
+ 
 
         function renderPlayoffsFromData() {
+
             for (let key in playoffScores) {
+
                 const el = document.getElementById(key);
+
                 if(el) el.value = playoffScores[key];
+
             }
-            if(isEditing) document.querySelectorAll('.score-input.playoff-field').forEach(el => el.disabled = false);
+
+            for (let key in playoffDates) {
+
+                const el = document.getElementById(key);
+
+                if(el) el.value = playoffDates[key] || '';
+
+            }
+
+            if(isEditing) {
+
+                document.querySelectorAll('.score-input.playoff-field, .pen-input.playoff-field, .match-date-input').forEach(el => el.disabled = false);
+
+            }
+
+           
+
+            togglePenaltyInputs();
+
         }
+
+ 
+
+        function togglePenaltyInputs() {
+
+            const matches = ['q1', 'q2', 's1', 's2', 'th', 'f'];
+
+            matches.forEach(m => {
+
+                let s1 = playoffScores[m + '-s1'];
+
+                let s2 = playoffScores[m + '-s2'];
+
+                let p1Wrap = document.getElementById(m + '-p1-wrap');
+
+                let p2Wrap = document.getElementById(m + '-p2-wrap');
+
+               
+
+                if (p1Wrap && p2Wrap) {
+
+                    if (s1 !== '' && s2 !== '' && s1 === s2) {
+
+                        p1Wrap.style.display = 'inline-flex';
+
+                        p2Wrap.style.display = 'inline-flex';
+
+                    } else {
+
+                        p1Wrap.style.display = 'none';
+
+                        p2Wrap.style.display = 'none';
+
+                    }
+
+                }
+
+            });
+
+        }
+
+ 
+
+        function getPlayoffWinner(matchPrefix, t1Name, t2Name) {
+
+            let s1 = playoffScores[matchPrefix + '-s1'];
+
+            let s2 = playoffScores[matchPrefix + '-s2'];
+
+            let p1 = playoffScores[matchPrefix + '-p1'];
+
+            let p2 = playoffScores[matchPrefix + '-p2'];
+
+ 
+
+            if (s1 !== '' && s2 !== '') {
+
+                if (s1 > s2) return { w: t1Name, l: t2Name };
+
+                if (s2 > s1) return { w: t2Name, l: t1Name };
+
+               
+
+                if (s1 === s2 && p1 !== '' && p2 !== '') {
+
+                    if (p1 > p2) return { w: t1Name, l: t2Name };
+
+                    if (p2 > p1) return { w: t2Name, l: t1Name };
+
+                }
+
+            }
+
+            return { w: '', l: '' };
+
+        }
+
+ 
 
         function calcPlayoff() {
+
             if(teams.length >= 6 && teams[0] && teams[1] && teams[2] && teams[3] && teams[4] && teams[5]) {
+
                 document.getElementById('q1-t1').value = teams[2].name || '';
+
                 document.getElementById('q1-t2').value = teams[5].name || '';
+
                 document.getElementById('q2-t1').value = teams[3].name || '';
+
                 document.getElementById('q2-t2').value = teams[4].name || '';
+
                 document.getElementById('s1-t1').value = teams[0].name || '';
+
                 document.getElementById('s2-t1').value = teams[1].name || '';
+
             }
 
-            let q1s1 = playoffScores['q1-s1'], q1s2 = playoffScores['q1-s2'];
-            if(q1s1 !== '' && q1s2 !== '') {
-                if(q1s1 > q1s2) document.getElementById('s2-t2').value = document.getElementById('q1-t1').value;
-                else if(q1s2 > q1s1) document.getElementById('s2-t2').value = document.getElementById('q1-t2').value;
-            } else { document.getElementById('s2-t2').value = ''; }
+ 
 
-            let q2s1 = playoffScores['q2-s1'], q2s2 = playoffScores['q2-s2'];
-            if(q2s1 !== '' && q2s2 !== '') {
-                if(q2s1 > q2s2) document.getElementById('s1-t2').value = document.getElementById('q2-t1').value;
-                else if(q2s2 > q2s1) document.getElementById('s1-t2').value = document.getElementById('q2-t2').value;
-            } else { document.getElementById('s1-t2').value = ''; }
+            togglePenaltyInputs();
 
-            let s1s1 = playoffScores['s1-s1'], s1s2 = playoffScores['s1-s2'];
-            if(s1s1 !== '' && s1s2 !== '') {
-                if(s1s1 > s1s2) { document.getElementById('final-t1').value = document.getElementById('s1-t1').value; document.getElementById('third-t1').value = document.getElementById('s1-t2').value; }
-                else if(s1s2 > s1s1) { document.getElementById('final-t1').value = document.getElementById('s1-t2').value; document.getElementById('third-t1').value = document.getElementById('s1-t1').value; }
-            } else { document.getElementById('final-t1').value = ''; document.getElementById('third-t1').value = ''; }
+ 
 
-            let s2s1 = playoffScores['s2-s1'], s2s2 = playoffScores['s2-s2'];
-            if(s2s1 !== '' && s2s2 !== '') {
-                if(s2s1 > s2s2) { document.getElementById('final-t2').value = document.getElementById('s2-t1').value; document.getElementById('third-t2').value = document.getElementById('s2-t2').value; }
-                else if(s2s2 > s2s1) { document.getElementById('final-t2').value = document.getElementById('s2-t2').value; document.getElementById('third-t2').value = document.getElementById('s2-t1').value; }
-            } else { document.getElementById('final-t2').value = ''; document.getElementById('third-t2').value = ''; }
+            let resQ1 = getPlayoffWinner('q1', document.getElementById('q1-t1').value, document.getElementById('q1-t2').value);
+
+            document.getElementById('s2-t2').value = resQ1.w;
+
+ 
+
+            let resQ2 = getPlayoffWinner('q2', document.getElementById('q2-t1').value, document.getElementById('q2-t2').value);
+
+            document.getElementById('s1-t2').value = resQ2.w;
+
+ 
+
+            let resS1 = getPlayoffWinner('s1', document.getElementById('s1-t1').value, document.getElementById('s1-t2').value);
+
+            let resS2 = getPlayoffWinner('s2', document.getElementById('s2-t1').value, document.getElementById('s2-t2').value);
+
+ 
+
+            document.getElementById('final-t1').value = resS1.w;
+
+            document.getElementById('third-t1').value = resS1.l;
+
+           
+
+            document.getElementById('final-t2').value = resS2.w;
+
+            document.getElementById('third-t2').value = resS2.l;
+
         }
 
-        // Սկզբնական նկարումը (դատարկ)
+ 
+
+        // Սկզբնական նկարումը
+
         calcTable();
+
         initGroupMatches();
+
     </script>
+
 </body>
+
 </html>
